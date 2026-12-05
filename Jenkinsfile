@@ -78,7 +78,7 @@ pipeline {
         stage('Deploy staging') { steps { deployTo('staging', 30003, 30013, 1) } }
 
         stage('Deploy prod') {
-            when { branch 'master' }
+            when { expression { env.GIT_BRANCH == 'origin/master' || env.GIT_BRANCH == 'master' } }
             steps {
                 timeout(time: 30, unit: 'MINUTES') {
                     input message: 'Valider le déploiement en PRODUCTION ?', ok: 'Déployer'
