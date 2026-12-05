@@ -1,0 +1,6 @@
+fullnameOverride: cast-service
+probePath: /api/v1/casts/docs
+db:
+  name: cast_db_dev
+  user: cast_db_username
+  password: cast_db_password

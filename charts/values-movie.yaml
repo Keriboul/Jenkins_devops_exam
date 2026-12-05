@@ -1,0 +1,8 @@
+fullnameOverride: movie-service
+probePath: /api/v1/movies/docs
+db:
+  name: movie_db_dev
+  user: movie_db_username
+  password: movie_db_password
+extraEnv:
+  CAST_SERVICE_HOST_URL: http://cast-service/api/v1/casts/
