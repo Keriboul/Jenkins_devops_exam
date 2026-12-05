@@ -22,25 +22,34 @@ pipeline {
             steps {
                 sh '''
                 docker compose up -d
-                CURL="curl -sf --retry 15 --retry-delay 3 --retry-connrefused"
 
-                # Docs des deux services, en direct puis via nginx
-                $CURL http://localhost:8001/api/v1/movies/docs > /dev/null
-                $CURL http://localhost:8002/api/v1/casts/docs  > /dev/null
-                $CURL http://localhost:8080/api/v1/movies/docs > /dev/null
-                $CURL http://localhost:8080/api/v1/casts/docs  > /dev/null
+                wait_for() {
+                  for i in $(seq 1 20); do
+                    if curl -sf "$1" > /dev/null; then echo "OK: $1"; return 0; fi
+                    echo "En attente de $1 ($i/20)"; sleep 3
+                  done
+                  echo "TIMEOUT: $1"; return 1
+                }
+
+                wait_for http://localhost:8001/api/v1/movies/docs
+                wait_for http://localhost:8002/api/v1/casts/docs
+                wait_for http://localhost:8080/api/v1/movies/docs
+                wait_for http://localhost:8080/api/v1/casts/docs
 
                 # Test fonctionnel : créer un cast puis un film qui le référence
-                $CURL -X POST http://localhost:8002/api/v1/casts/ \
-                      -H 'Content-Type: application/json' \
-                      -d '{"name":"Test Actor","nationality":"FR"}'
-                $CURL -X POST http://localhost:8001/api/v1/movies/ \
-                      -H 'Content-Type: application/json' \
-                      -d '{"name":"Test Movie","plot":"Plot","genres":["drama"],"casts_id":[1]}'
-                $CURL http://localhost:8080/api/v1/movies/ | grep -q "Test Movie"
+                curl -sf -X POST http://localhost:8002/api/v1/casts/ \
+                     -H 'Content-Type: application/json' \
+                     -d '{"name":"Test Actor","nationality":"FR"}'
+                curl -sf -X POST http://localhost:8001/api/v1/movies/ \
+                     -H 'Content-Type: application/json' \
+                     -d '{"name":"Test Movie","plot":"Plot","genres":["drama"],"casts_id":[1]}'
+                curl -sf http://localhost:8080/api/v1/movies/ | grep -q "Test Movie"
                 '''
             }
             post {
+                failure {
+                    sh 'docker compose logs --tail=50 || true'
+                }
                 always {
                     sh 'docker compose down -v || true'
                 }
