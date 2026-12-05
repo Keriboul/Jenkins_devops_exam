@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_ID  = 'VOTRE_ID_DOCKERHUB'      // à remplacer
+        DOCKER_ID  = 'keriboul'      // à remplacer
         DOCKER_TAG = "v.${BUILD_NUMBER}"
     }
 
