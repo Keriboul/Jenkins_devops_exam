@@ -90,7 +90,7 @@ pipeline {
 }
 
 def deployTo(String ns, int moviePort, int castPort, int replicas) {
-    withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
+    withCredentials([file(credentialsId: 'config', variable: 'KUBECONFIG')]) {
         sh """
         helm upgrade --install cast ./charts \\
           --namespace ${ns} --create-namespace \\
